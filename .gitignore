@@ -141,6 +141,8 @@ stamp-h[1-9]
 /tests/notify_stream.log
 /tests/package.m4
 /tests/scca_test_compressed_block
+/tests/scca_test_compressed_blocks_stream
+/tests/scca_test_compressed_blocks_stream_data_handle
 /tests/scca_test_error
 /tests/scca_test_file
 /tests/scca_test_file_header

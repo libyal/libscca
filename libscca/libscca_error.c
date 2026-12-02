@@ -77,7 +77,7 @@ int libscca_error_sprint(
  */
 int libscca_error_backtrace_fprint(
      libscca_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

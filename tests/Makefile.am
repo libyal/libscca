@@ -38,6 +38,8 @@ check_SCRIPTS = \
 
 check_PROGRAMS = \
 	scca_test_compressed_block \
+	scca_test_compressed_blocks_stream \
+	scca_test_compressed_blocks_stream_data_handle \
 	scca_test_error \
 	scca_test_file \
 	scca_test_file_header \
@@ -65,6 +67,62 @@ scca_test_compressed_block_SOURCES = \
 scca_test_compressed_block_LDADD = \
 	../libscca/libscca.la \
 	@LIBCERROR_LIBADD@
+
+scca_test_compressed_blocks_stream_SOURCES = \
+	scca_test_compressed_blocks_stream.c \
+	scca_test_functions.c scca_test_functions.h \
+	scca_test_libbfio.h \
+	scca_test_libcerror.h \
+	scca_test_libfcache.h \
+	scca_test_libfdata.h \
+	scca_test_libscca.h \
+	scca_test_macros.h \
+	scca_test_memory.c scca_test_memory.h \
+	scca_test_unused.h
+
+scca_test_compressed_blocks_stream_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libscca/libscca.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
+
+scca_test_compressed_blocks_stream_data_handle_SOURCES = \
+	scca_test_compressed_blocks_stream_data_handle.c \
+	scca_test_functions.c scca_test_functions.h \
+	scca_test_libbfio.h \
+	scca_test_libcerror.h \
+	scca_test_libfcache.h \
+	scca_test_libfdata.h \
+	scca_test_libscca.h \
+	scca_test_macros.h \
+	scca_test_memory.c scca_test_memory.h \
+	scca_test_unused.h
+
+scca_test_compressed_blocks_stream_data_handle_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libscca/libscca.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
 
 scca_test_error_SOURCES = \
 	scca_test_error.c \

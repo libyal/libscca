@@ -270,7 +270,7 @@ int libscca_io_handle_read_compressed_file_header(
 	     scca_file_signature,
 	     4 ) == 0 )
 	{
-		io_handle->file_type= LIBSCCA_FILE_TYPE_UNCOMPRESSED;
+		io_handle->file_type = LIBSCCA_FILE_TYPE_UNCOMPRESSED;
 	}
 	else if( memory_compare(
 	          file_header_data,
@@ -1723,7 +1723,7 @@ int libscca_io_handle_read_volumes_information(
 					 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 				}
 #endif
-#ifdef TODO
+#if defined( TODO )
 /* TODO disabled for now, is causing delays with the OSSFuzz tests */
 
 				if( libfvalue_value_append_entry_data(
@@ -1743,7 +1743,7 @@ int libscca_io_handle_read_volumes_information(
 
 					goto on_error;
 				}
-#endif /* TODO */
+#endif /* defined( TODO ) */
 				directory_string_offset += directory_string_size;
 
 				directory_string_index++;

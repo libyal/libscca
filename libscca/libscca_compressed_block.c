@@ -250,11 +250,11 @@ ssize_t libscca_compressed_block_read_file_io_handle(
 		goto on_error;
 	}
 	read_count = libbfio_handle_read_buffer_at_offset(
-		      file_io_handle,
-		      compressed_data,
-		      compressed_block_size,
-		      compressed_block_offset,
-		      error );
+	              file_io_handle,
+	              compressed_data,
+	              compressed_block_size,
+	              compressed_block_offset,
+	              error );
 
 	if( read_count == -1 )
 	{

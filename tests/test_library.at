@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [compressed_block error file_header file_information file_metrics filename_string filename_strings io_handle notify volume_information])
+  [compressed_block compressed_blocks_stream compressed_blocks_stream_data_handle error file_header file_information file_metrics filename_string filename_strings io_handle notify volume_information])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],
