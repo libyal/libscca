@@ -51,3 +51,4 @@
 #endif /* defined( HAVE_LOCAL_LIBFDATA ) */
 
 #endif /* !defined( _SCCA_TEST_LIBFDATA_H ) */
+

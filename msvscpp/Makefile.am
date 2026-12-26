@@ -17,6 +17,8 @@ MSVSCPP_FILES = \
 	libuna/libuna.vcproj \
 	pyscca/pyscca.vcproj \
 	scca_test_compressed_block/scca_test_compressed_block.vcproj \
+	scca_test_compressed_blocks_stream/scca_test_compressed_blocks_stream.vcproj \
+	scca_test_compressed_blocks_stream_data_handle/scca_test_compressed_blocks_stream_data_handle.vcproj \
 	scca_test_error/scca_test_error.vcproj \
 	scca_test_file/scca_test_file.vcproj \
 	scca_test_file_header/scca_test_file_header.vcproj \
