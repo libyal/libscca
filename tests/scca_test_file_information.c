@@ -34,6 +34,7 @@
 #include "scca_test_unused.h"
 
 #include "../libscca/libscca_file_information.h"
+#include "../libscca/libscca_io_handle.h"
 
 #if defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT )
 
@@ -254,6 +255,412 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libscca_file_information_read_data function
+ * Returns 1 if successful or 0 if not
+ */
+int scca_test_file_information_read_data(
+     void )
+{
+	uint8_t data[ 256 ]                          = { 0 };
+	libcerror_error_t *error                     = NULL;
+	libscca_file_information_t *file_information = NULL;
+	libscca_io_handle_t *io_handle               = NULL;
+	int result                                   = 0;
+
+	/* Initialize test
+	 */
+	result = libscca_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libscca_file_information_initialize(
+	          &file_information,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	io_handle->format_version = 17;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          68,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	io_handle->format_version = 23;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          156,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	io_handle->format_version = 26;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          224,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	io_handle->format_version = 30;
+	data[ 0 ]                 = 0x30;
+	data[ 1 ]                 = 0x01;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          224,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	data[ 0 ] = 0x28;
+	data[ 1 ] = 0x01;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          216,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	io_handle->format_version = 31;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          216,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libscca_file_information_read_data(
+	          NULL,
+	          io_handle,
+	          data,
+	          216,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          NULL,
+	          data,
+	          216,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->format_version = 99;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          216,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->format_version = 30;
+	data[ 0 ]                 = 0x00;
+	data[ 1 ]                 = 0x00;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          216,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->format_version = 17;
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          NULL,
+	          68,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          2,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_information_read_data(
+	          file_information,
+	          io_handle,
+	          data,
+	          16,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libscca_file_information_read_stream error cases
+	 */
+	result = libscca_file_information_read_stream(
+	          NULL,
+	          NULL,
+	          NULL,
+	          io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_information_read_stream(
+	          file_information,
+	          NULL,
+	          NULL,
+	          io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_information_read_stream(
+	          file_information,
+	          (libfdata_stream_t *) 0x12345678UL,
+	          NULL,
+	          NULL,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libscca_file_information_free(
+	          &file_information,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libscca_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_information != NULL )
+	{
+		libscca_file_information_free(
+		 &file_information,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libscca_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
 
 /* The main program
@@ -281,6 +688,10 @@ int main(
 	 "libscca_file_information_free",
 	 scca_test_file_information_free );
 
+	SCCA_TEST_RUN(
+	 "libscca_file_information_read_data",
+	 scca_test_file_information_read_data );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -290,6 +701,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
+#endif
 }
 

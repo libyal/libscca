@@ -629,7 +629,8 @@ PyObject *pyscca_file_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyscca_error_raise(
@@ -1073,8 +1074,8 @@ PyObject *pyscca_file_get_executable_filename(
 	}
 #if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
 	string_object = pyscca_string_new_from_utf8_rfc2279(
-			 (uint8_t *) utf8_string,
-			 utf8_string_size );
+	                 (uint8_t *) utf8_string,
+	                 utf8_string_size );
 #else
 	/* Pass the string length to PyUnicode_DecodeUTF8
 	 * otherwise it makes the end of string character is part
@@ -1183,8 +1184,6 @@ PyObject *pyscca_file_get_last_run_time(
 	int last_run_time_index     = 0;
 	int result                  = 0;
 
-	PYSCCA_UNREFERENCED_PARAMETER( arguments )
-
 	if( pyscca_file == NULL )
 	{
 		PyErr_Format(
@@ -1248,8 +1247,6 @@ PyObject *pyscca_file_get_last_run_time_as_integer(
 	uint64_t filetime           = 0;
 	int last_run_time_index     = 0;
 	int result                  = 0;
-
-	PYSCCA_UNREFERENCED_PARAMETER( arguments )
 
 	if( pyscca_file == NULL )
 	{
@@ -1729,8 +1726,8 @@ PyObject *pyscca_file_get_filename_by_index(
 	}
 #if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
 	string_object = pyscca_string_new_from_utf8_rfc2279(
-			 utf8_string,
-			 utf8_string_size );
+	                 utf8_string,
+	                 utf8_string_size );
 #else
 	/* Pass the string length to PyUnicode_DecodeUTF8
 	 * otherwise it makes the end of string character is part

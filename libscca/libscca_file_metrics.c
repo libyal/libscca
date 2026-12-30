@@ -156,7 +156,7 @@ int libscca_internal_file_metrics_free(
      libscca_internal_file_metrics_t **file_metrics,
      libcerror_error_t **error )
 {
-	static char *function = "libscca_file_metrics_free";
+	static char *function = "libscca_internal_file_metrics_free";
 
 	if( file_metrics == NULL )
 	{
@@ -432,7 +432,7 @@ int libscca_file_metrics_get_utf8_filename_size(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 "",
+		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 ".",
 		 function,
 		 internal_file_metrics->filename_string_offset );
 
@@ -494,7 +494,7 @@ int libscca_file_metrics_get_utf8_filename(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 "",
+		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 ".",
 		 function,
 		 internal_file_metrics->filename_string_offset );
 
@@ -556,7 +556,7 @@ int libscca_file_metrics_get_utf16_filename_size(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 "",
+		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 ".",
 		 function,
 		 internal_file_metrics->filename_string_offset );
 
@@ -618,7 +618,7 @@ int libscca_file_metrics_get_utf16_filename(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 "",
+		 "%s: unable to retrieve index for offset: 0x%08" PRIx32 ".",
 		 function,
 		 internal_file_metrics->filename_string_offset );
 

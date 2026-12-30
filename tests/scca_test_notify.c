@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "scca_test_function_hooks.h"
 #include "scca_test_libcerror.h"
 #include "scca_test_libscca.h"
 #include "scca_test_macros.h"
@@ -70,9 +71,60 @@ int scca_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( SCCA_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	result = libscca_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	scca_test_fclose_attempts_before_fail = 0;
+
+	result = libscca_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( scca_test_fclose_attempts_before_fail != -1 )
+	{
+		scca_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		SCCA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		SCCA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libscca_notify_stream_close(
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( SCCA_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -175,9 +227,59 @@ int scca_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( SCCA_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	result = libscca_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	scca_test_fclose_attempts_before_fail = 0;
+
+	result = libscca_notify_stream_close(
+	          &error );
+
+	if( scca_test_fclose_attempts_before_fail != -1 )
+	{
+		scca_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		SCCA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		SCCA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libscca_notify_stream_close(
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( SCCA_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

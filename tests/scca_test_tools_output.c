@@ -72,6 +72,138 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the sccatools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int scca_test_tools_output_copyright_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test the NULL stream case
+	 */
+	sccatools_output_copyright_fprint(
+	 NULL );
+
+	/* Test with a temporary file stream
+	 */
+	stream = tmpfile();
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	sccatools_output_copyright_fprint(
+	 stream );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the sccatools_output_version_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int scca_test_tools_output_version_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test the NULL stream case
+	 */
+	sccatools_output_version_fprint(
+	 NULL,
+	 NULL );
+
+	/* Test with a temporary file stream
+	 */
+	stream = tmpfile();
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	sccatools_output_version_fprint(
+	 stream,
+	 NULL );
+
+	sccatools_output_version_fprint(
+	 stream,
+	 "test" );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
+/* Tests the sccatools_output_version_detailed_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int scca_test_tools_output_version_detailed_fprint(
+     void )
+{
+	FILE *stream = NULL;
+
+	/* Test the NULL stream case
+	 */
+	sccatools_output_version_detailed_fprint(
+	 NULL,
+	 NULL );
+
+	/* Test with a temporary file stream
+	 */
+	stream = tmpfile();
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	sccatools_output_version_detailed_fprint(
+	 stream,
+	 NULL );
+
+	sccatools_output_version_detailed_fprint(
+	 stream,
+	 "test" );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
+	return( 1 );
+
+on_error:
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -89,13 +221,19 @@ int main(
 
 	SCCA_TEST_RUN(
 	 "sccatools_output_initialize",
-	 scca_test_tools_output_initialize )
+	 scca_test_tools_output_initialize );
 
-	/* TODO add tests for sccatools_output_copyright_fprint */
+	SCCA_TEST_RUN(
+	 "sccatools_output_copyright_fprint",
+	 scca_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for sccatools_output_version_fprint */
+	SCCA_TEST_RUN(
+	 "sccatools_output_version_fprint",
+	 scca_test_tools_output_version_fprint );
 
-	/* TODO add tests for sccatools_output_version_detailed_fprint */
+	SCCA_TEST_RUN(
+	 "sccatools_output_version_detailed_fprint",
+	 scca_test_tools_output_version_detailed_fprint );
 
 	return( EXIT_SUCCESS );
 

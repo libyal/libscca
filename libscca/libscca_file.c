@@ -30,12 +30,12 @@
 #include "libscca_compressed_blocks_stream.h"
 #include "libscca_debug.h"
 #include "libscca_definitions.h"
-#include "libscca_io_handle.h"
 #include "libscca_file.h"
 #include "libscca_file_header.h"
 #include "libscca_file_information.h"
 #include "libscca_file_metrics.h"
 #include "libscca_filename_strings.h"
+#include "libscca_io_handle.h"
 #include "libscca_libbfio.h"
 #include "libscca_libcdata.h"
 #include "libscca_libcerror.h"
@@ -750,8 +750,10 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
+	internal_file->file_io_handle = NULL;
+
 	return( -1 );
 }
 
@@ -810,7 +812,8 @@ int libscca_file_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_file->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -902,7 +905,7 @@ int libscca_file_close(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-			 "%s: unable to free uncompressed data strea,.",
+			 "%s: unable to free uncompressed data stream.",
 			 function );
 
 			result = -1;
@@ -1251,7 +1254,8 @@ int libscca_file_open_read(
 
 	if( internal_file->io_handle->uncompressed_data_size != internal_file->file_header->file_size )
 	{
-/* TODO flag mismatch and file as corrupted? */
+		/* TODO flag mismatch and file as corrupted?
+		 */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -1549,6 +1553,24 @@ on_error:
 	{
 		libscca_file_header_free(
 		 &( internal_file->file_header ),
+		 NULL );
+	}
+	if( internal_file->uncompressed_data_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &( internal_file->uncompressed_data_stream ),
+		 NULL );
+	}
+	if( internal_file->compressed_blocks_cache != NULL )
+	{
+		libfcache_cache_free(
+		 &( internal_file->compressed_blocks_cache ),
+		 NULL );
+	}
+	if( internal_file->compressed_blocks_list != NULL )
+	{
+		libfdata_list_free(
+		 &( internal_file->compressed_blocks_list ),
 		 NULL );
 	}
 	libcdata_array_empty(

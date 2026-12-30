@@ -88,7 +88,10 @@ int libscca_volume_information_initialize(
 		 "%s: unable to clear volume information.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_volume_information );
+
+		return( -1 );
 	}
 	*volume_information = (libscca_volume_information_t *) internal_volume_information;
 

@@ -161,7 +161,7 @@ PyObject *pyscca_file_metrics_entries_new(
            int number_of_items )
 {
 	pyscca_file_metrics_entries_t *file_metrics_entries_object = NULL;
-	static char *function                                     = "pyscca_file_metrics_entries_new";
+	static char *function                                      = "pyscca_file_metrics_entries_new";
 
 	if( parent_object == NULL )
 	{

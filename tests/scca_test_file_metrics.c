@@ -41,6 +41,9 @@ uint8_t scca_test_file_metrics_data1[ 20 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x32, 0x00, 0x00, 0x00,
 	0x02, 0x00, 0x00, 0x00 };
 
+uint8_t scca_test_file_metrics_filename_data1[ 10 ] = {
+	'T', 0x00, 'E', 0x00, 'S', 0x00, 'T', 0x00, 0x00, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT )
 
 /* Tests the libscca_file_metrics_initialize function
@@ -641,6 +644,40 @@ int scca_test_file_metrics_get_utf8_filename_size(
 	 "error",
 	 error );
 
+	/* Test error case with empty filename strings (missing offset)
+	 */
+	result = libscca_file_metrics_get_utf8_filename_size(
+	          file_metrics,
+	          &utf8_filename_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_filename_strings_read_data(
+	          filename_strings,
+	          scca_test_file_metrics_filename_data1,
+	          10,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test regular cases
 	 */
 	result = libscca_file_metrics_get_utf8_filename_size(
@@ -648,10 +685,10 @@ int scca_test_file_metrics_get_utf8_filename_size(
 	          &utf8_filename_size,
 	          &error );
 
-	SCCA_TEST_ASSERT_NOT_EQUAL_INT(
+	SCCA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -801,6 +838,41 @@ int scca_test_file_metrics_get_utf8_filename(
 	SCCA_TEST_ASSERT_IS_NOT_NULL(
 	 "file_metrics",
 	 file_metrics );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with empty filename strings (missing offset)
+	 */
+	result = libscca_file_metrics_get_utf8_filename(
+	          file_metrics,
+	          utf8_filename,
+	          512,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_filename_strings_read_data(
+	          filename_strings,
+	          scca_test_file_metrics_filename_data1,
+	          10,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1009,6 +1081,40 @@ int scca_test_file_metrics_get_utf16_filename_size(
 	 "error",
 	 error );
 
+	/* Test error case with empty filename strings (missing offset)
+	 */
+	result = libscca_file_metrics_get_utf16_filename_size(
+	          file_metrics,
+	          &utf16_filename_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_filename_strings_read_data(
+	          filename_strings,
+	          scca_test_file_metrics_filename_data1,
+	          10,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test regular cases
 	 */
 	result = libscca_file_metrics_get_utf16_filename_size(
@@ -1016,10 +1122,10 @@ int scca_test_file_metrics_get_utf16_filename_size(
 	          &utf16_filename_size,
 	          &error );
 
-	SCCA_TEST_ASSERT_NOT_EQUAL_INT(
+	SCCA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1169,6 +1275,41 @@ int scca_test_file_metrics_get_utf16_filename(
 	SCCA_TEST_ASSERT_IS_NOT_NULL(
 	 "file_metrics",
 	 file_metrics );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case with empty filename strings (missing offset)
+	 */
+	result = libscca_file_metrics_get_utf16_filename(
+	          file_metrics,
+	          utf16_filename,
+	          512,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_filename_strings_read_data(
+	          filename_strings,
+	          scca_test_file_metrics_filename_data1,
+	          10,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1384,10 +1525,32 @@ int scca_test_file_metrics_get_file_reference(
 	          &file_reference,
 	          &error );
 
-	SCCA_TEST_ASSERT_NOT_EQUAL_INT(
+	SCCA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
-	 -1 );
+	 0 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	( (libscca_internal_file_metrics_t *) file_metrics )->file_reference        = 0x000100000000002aULL;
+	( (libscca_internal_file_metrics_t *) file_metrics )->file_reference_is_set = 1;
+
+	result = libscca_file_metrics_get_file_reference(
+	          file_metrics,
+	          &file_reference,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_EQUAL_UINT64(
+	 "file_reference",
+	 file_reference,
+	 (uint64_t) 0x000100000000002aULL );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1526,8 +1689,6 @@ int main(
 	 "libscca_file_metrics_read_data",
 	 scca_test_file_metrics_read_data );
 
-#if defined( TODO )
-
 	SCCA_TEST_RUN(
 	 "libscca_file_metrics_get_utf8_filename_size",
 	 scca_test_file_metrics_get_utf8_filename_size );
@@ -1547,8 +1708,6 @@ int main(
 	SCCA_TEST_RUN(
 	 "libscca_file_metrics_get_file_reference",
 	 scca_test_file_metrics_get_file_reference );
-
-#endif /* defined( TODO ) */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
 

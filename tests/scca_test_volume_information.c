@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -36,6 +37,43 @@
 #include "../libscca/libscca_volume_information.h"
 
 #if defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT )
+
+/* Populates a volume information device path for testing
+ * Returns 1 if successful or 0 if not
+ */
+static int scca_test_volume_information_set_device_path(
+            libscca_volume_information_t *volume_information )
+{
+	uint8_t device_path_data[ 16 ]                                     = {
+		'\\', 0, 'D', 0, 'E', 0, 'V', 0, 'I', 0, 'C', 0, 'E', 0, 0, 0 };
+	libscca_internal_volume_information_t *internal_volume_information = NULL;
+	void *memcpy_result                                                = NULL;
+
+	internal_volume_information = (libscca_internal_volume_information_t *) volume_information;
+
+	internal_volume_information->device_path = (uint8_t *) memory_allocate(
+	                                                        16 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "device_path",
+	 internal_volume_information->device_path );
+
+	memcpy_result = memory_copy(
+	                 internal_volume_information->device_path,
+	                 device_path_data,
+	                 16 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	internal_volume_information->device_path_size = 16;
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
 
 /* Tests the libscca_volume_information_initialize function
  * Returns 1 if successful or 0 if not
@@ -551,17 +589,44 @@ int scca_test_volume_information_get_utf8_device_path_size(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test error case when device path is not set
 	 */
 	result = libscca_volume_information_get_utf8_device_path_size(
 	          volume_information,
 	          &utf8_device_path_size,
 	          &error );
 
-	SCCA_TEST_ASSERT_NOT_EQUAL_INT(
+	SCCA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = scca_test_volume_information_set_device_path(
+	          volume_information );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_volume_information_get_utf8_device_path_size(
+	          volume_information,
+	          &utf8_device_path_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -675,7 +740,7 @@ int scca_test_volume_information_get_utf8_device_path(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test error case when device path is not set
 	 */
 	result = libscca_volume_information_get_utf8_device_path(
 	          volume_information,
@@ -683,10 +748,38 @@ int scca_test_volume_information_get_utf8_device_path(
 	          512,
 	          &error );
 
-	SCCA_TEST_ASSERT_NOT_EQUAL_INT(
+	SCCA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = scca_test_volume_information_set_device_path(
+	          volume_information );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_volume_information_get_utf8_device_path(
+	          volume_information,
+	          utf8_device_path,
+	          512,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -837,17 +930,44 @@ int scca_test_volume_information_get_utf16_device_path_size(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test error case when device path is not set
 	 */
 	result = libscca_volume_information_get_utf16_device_path_size(
 	          volume_information,
 	          &utf16_device_path_size,
 	          &error );
 
-	SCCA_TEST_ASSERT_NOT_EQUAL_INT(
+	SCCA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = scca_test_volume_information_set_device_path(
+	          volume_information );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_volume_information_get_utf16_device_path_size(
+	          volume_information,
+	          &utf16_device_path_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -961,7 +1081,7 @@ int scca_test_volume_information_get_utf16_device_path(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test error case when device path is not set
 	 */
 	result = libscca_volume_information_get_utf16_device_path(
 	          volume_information,
@@ -969,10 +1089,38 @@ int scca_test_volume_information_get_utf16_device_path(
 	          512,
 	          &error );
 
-	SCCA_TEST_ASSERT_NOT_EQUAL_INT(
+	SCCA_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular cases
+	 */
+	result = scca_test_volume_information_set_device_path(
+	          volume_information );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_volume_information_get_utf16_device_path(
+	          volume_information,
+	          utf16_device_path,
+	          512,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	SCCA_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1121,7 +1269,7 @@ int main(
 	 "libscca_volume_information_free",
 	 scca_test_volume_information_free );
 
-#if defined( __GNUC__ ) && defined( TODO )
+#if defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT )
 
 	SCCA_TEST_RUN(
 	 "libscca_volume_information_get_creation_time",
@@ -1147,7 +1295,7 @@ int main(
 	 "libscca_volume_information_get_utf16_device_path",
 	 scca_test_volume_information_get_utf16_device_path );
 
-#endif /* defined( __GNUC__ ) && defined( TODO ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
 

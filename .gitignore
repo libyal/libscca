@@ -143,6 +143,7 @@ stamp-h[1-9]
 /tests/scca_test_compressed_block
 /tests/scca_test_compressed_blocks_stream
 /tests/scca_test_compressed_blocks_stream_data_handle
+/tests/scca_test_debug
 /tests/scca_test_error
 /tests/scca_test_file
 /tests/scca_test_file_header
@@ -153,9 +154,11 @@ stamp-h[1-9]
 /tests/scca_test_io_handle
 /tests/scca_test_notify
 /tests/scca_test_support
+/tests/scca_test_tools_getopt
 /tests/scca_test_tools_info_handle
 /tests/scca_test_tools_output
 /tests/scca_test_tools_path_string
+/tests/scca_test_tools_sccainput
 /tests/scca_test_tools_signal
 /tests/scca_test_volume_information
 /tests/test_inputs_*.at

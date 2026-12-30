@@ -242,7 +242,7 @@ int libscca_debug_print_utf16_string_value(
 			goto on_error;
 		}
 		libcnotify_printf(
-		 " %s",
+		 " %" PRIs_SYSTEM "",
 		 string );
 
 		memory_free(

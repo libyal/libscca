@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -30,6 +31,7 @@
 #include <stdlib.h>
 #endif
 
+#include "scca_test_data.h"
 #include "scca_test_functions.h"
 #include "scca_test_getopt.h"
 #include "scca_test_libbfio.h"
@@ -200,7 +202,7 @@ int scca_test_file_initialize(
 	int result                      = 0;
 
 #if defined( HAVE_SCCA_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 1;
+	int number_of_malloc_fail_tests = 8;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
 #endif
@@ -1179,6 +1181,718 @@ on_error:
 	}
 	return( 0 );
 }
+
+#if defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT )
+
+/* Tests the libscca_file_open_read function
+ * Returns 1 if successful or 0 if not
+ */
+int scca_test_file_open_read(
+     void )
+{
+	uint8_t invalid_data[ 16 ]       = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+	int variants[ 6 ]                = {
+		SCCA_TEST_PREFETCH_VARIANT_V17,
+		SCCA_TEST_PREFETCH_VARIANT_V23,
+		SCCA_TEST_PREFETCH_VARIANT_V26,
+		SCCA_TEST_PREFETCH_VARIANT_V30_1,
+		SCCA_TEST_PREFETCH_VARIANT_V30_2,
+		SCCA_TEST_PREFETCH_VARIANT_V31 };
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	libscca_file_t *file             = NULL;
+	uint8_t *file_data               = NULL;
+	size_t file_data_size            = 0;
+	int compressed                   = 0;
+	int result                       = 0;
+	int variant_index                = 0;
+
+	/* Test regular cases for all format variants (uncompressed and compressed)
+	 */
+	for( variant_index = 0;
+	     variant_index < 6;
+	     variant_index++ )
+	{
+		for( compressed = 0;
+		     compressed <= 1;
+		     compressed++ )
+		{
+			if( ( compressed != 0 )
+			 && ( variants[ variant_index ] != SCCA_TEST_PREFETCH_VARIANT_V30_1 ) )
+			{
+				continue;
+			}
+			file_data = scca_test_data_generate_prefetch_file(
+			             variants[ variant_index ],
+			             compressed,
+			             &file_data_size,
+			             &error );
+
+			SCCA_TEST_ASSERT_IS_NOT_NULL(
+			 "file_data",
+			 file_data );
+
+			SCCA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = scca_test_open_file_io_handle(
+			          &file_io_handle,
+			          file_data,
+			          file_data_size,
+			          &error );
+
+			SCCA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			SCCA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libscca_file_initialize(
+			          &file,
+			          &error );
+
+			SCCA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			SCCA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libscca_file_open_file_io_handle(
+			          file,
+			          file_io_handle,
+			          LIBSCCA_OPEN_READ,
+			          &error );
+
+			SCCA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			SCCA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libscca_file_close(
+			          file,
+			          &error );
+
+			SCCA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 0 );
+
+			SCCA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = libscca_file_free(
+			          &file,
+			          &error );
+
+			SCCA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			SCCA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = scca_test_close_file_io_handle(
+			          &file_io_handle,
+			          &error );
+
+			SCCA_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 0 );
+
+			SCCA_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			memory_free(
+			 file_data );
+
+			file_data = NULL;
+		}
+	}
+	/* Test error cases
+	 */
+	file_data = scca_test_data_generate_prefetch_file(
+	             SCCA_TEST_PREFETCH_VARIANT_V17,
+	             0,
+	             &file_data_size,
+	             &error );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "file_data",
+	 file_data );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with metrics_array_offset out of bounds
+	 */
+	file_data[ 84 ] = 0xff;
+	file_data[ 85 ] = 0x7f;
+
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          file_data,
+	          file_data_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_initialize(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBSCCA_OPEN_READ,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_free(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 file_data );
+
+	file_data = NULL;
+
+	/* Test with trace_chain_array_offset, filename_strings_offset, volumes_information_offset == 0
+	 */
+	file_data = scca_test_data_generate_prefetch_file(
+	             SCCA_TEST_PREFETCH_VARIANT_V17,
+	             0,
+	             &file_data_size,
+	             &error );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "file_data",
+	 file_data );
+
+	file_data[ 84 + 8 ]  = 0;
+	file_data[ 84 + 9 ]  = 0;
+	file_data[ 84 + 16 ] = 0;
+	file_data[ 84 + 17 ] = 0;
+	file_data[ 84 + 24 ] = 0;
+	file_data[ 84 + 25 ] = 0;
+
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          file_data,
+	          file_data_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_initialize(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBSCCA_OPEN_READ,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libscca_file_close(
+	          file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libscca_file_free(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 file_data );
+
+	file_data = NULL;
+
+	/* Test with trace_chain_array_offset out of bounds
+	 */
+	file_data = scca_test_data_generate_prefetch_file(
+	             SCCA_TEST_PREFETCH_VARIANT_V17,
+	             0,
+	             &file_data_size,
+	             &error );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "file_data",
+	 file_data );
+
+	file_data[ 84 + 8 ] = 0xff;
+	file_data[ 84 + 9 ] = 0x7f;
+
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          file_data,
+	          file_data_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_initialize(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBSCCA_OPEN_READ,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_free(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 file_data );
+
+	file_data = NULL;
+
+	/* Test with filename_strings_offset and volumes_information_offset out of bounds
+	 */
+	file_data = scca_test_data_generate_prefetch_file(
+	             SCCA_TEST_PREFETCH_VARIANT_V17,
+	             0,
+	             &file_data_size,
+	             &error );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "file_data",
+	 file_data );
+
+	file_data[ 84 + 16 ] = 0xff;
+	file_data[ 84 + 17 ] = 0x7f;
+
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          file_data,
+	          file_data_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_initialize(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBSCCA_OPEN_READ,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_free(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 file_data );
+
+	file_data = NULL;
+
+	/* Test with volumes_information_offset out of bounds
+	 */
+	file_data = scca_test_data_generate_prefetch_file(
+	             SCCA_TEST_PREFETCH_VARIANT_V17,
+	             0,
+	             &file_data_size,
+	             &error );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "file_data",
+	 file_data );
+
+	file_data[ 84 + 24 ] = 0xff;
+	file_data[ 84 + 25 ] = 0x7f;
+
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          file_data,
+	          file_data_size,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_initialize(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBSCCA_OPEN_READ,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_free(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 file_data );
+
+	file_data = NULL;
+
+	/* Test invalid data and access flag error cases
+	 */
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          invalid_data,
+	          16,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libscca_file_initialize(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libscca_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          0,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_open_file_io_handle(
+	          file,
+	          file_io_handle,
+	          LIBSCCA_ACCESS_FLAG_WRITE,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_open_read(
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_open_read(
+	          (libscca_internal_file_t *) file,
+	          NULL,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_open_read(
+	          (libscca_internal_file_t *) file,
+	          file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_file_free(
+	          &file,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file != NULL )
+	{
+		libscca_file_free(
+		 &file,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( file_data != NULL )
+	{
+		memory_free(
+		 file_data );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
 
 /* Tests the libscca_file_signal_abort function
  * Returns 1 if successful or 0 if not
@@ -2869,12 +3583,17 @@ int main(
      char * const argv[] )
 #endif
 {
+	FILE *temp_file                  = NULL;
 	libbfio_handle_t *file_io_handle = NULL;
 	libcerror_error_t *error         = NULL;
 	libscca_file_t *file             = NULL;
 	system_character_t *source       = NULL;
+	uint8_t *synthetic_data          = NULL;
 	system_integer_t option          = 0;
 	size_t string_length             = 0;
+	size_t synthetic_data_size       = 0;
+	size_t write_count               = 0;
+	int has_temp_file                = 0;
 	int result                       = 0;
 
 	while( ( option = scca_test_getopt(
@@ -2897,6 +3616,62 @@ int main(
 	if( optind < argc )
 	{
 		source = argv[ optind ];
+	}
+	if( source == NULL )
+	{
+		synthetic_data = scca_test_data_generate_prefetch_file(
+		                  SCCA_TEST_PREFETCH_VARIANT_V26,
+		                  0,
+		                  &synthetic_data_size,
+		                  &error );
+
+		if( synthetic_data != NULL )
+		{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+			temp_file = file_stream_open_wide(
+			             _SYSTEM_STRING( "tmp_scca_test_file.pf" ),
+			             _SYSTEM_STRING( "wb" ) );
+#else
+			temp_file = file_stream_open(
+			             "tmp_scca_test_file.pf",
+			             FILE_STREAM_BINARY_OPEN_WRITE );
+#endif
+			if( temp_file != NULL )
+			{
+				write_count = file_stream_write(
+				               temp_file,
+				               synthetic_data,
+				               synthetic_data_size );
+
+				file_stream_close(
+				 temp_file );
+
+				if( write_count == synthetic_data_size )
+				{
+					source        = _SYSTEM_STRING( "tmp_scca_test_file.pf" );
+					has_temp_file = 1;
+				}
+				else
+				{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+					_wremove(
+					 _SYSTEM_STRING( "tmp_scca_test_file.pf" ) );
+#else
+					remove(
+					 "tmp_scca_test_file.pf" );
+#endif
+				}
+			}
+			memory_free(
+			 synthetic_data );
+
+			synthetic_data = NULL;
+		}
+		else if( error != NULL )
+		{
+			libcerror_error_free(
+			 &error );
+		}
 	}
 #if defined( HAVE_DEBUG_OUTPUT ) && defined( SCCA_TEST_FILE_VERBOSE )
 	libscca_notify_set_verbose(
@@ -3029,7 +3804,9 @@ int main(
 
 #if defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT )
 
-		/* TODO: add tests for libscca_file_open_read */
+		SCCA_TEST_RUN(
+		 "libscca_file_open_read",
+		 scca_test_file_open_read );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
 
@@ -3158,9 +3935,29 @@ int main(
 	}
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
+	if( has_temp_file != 0 )
+	{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+		_wremove(
+		 _SYSTEM_STRING( "tmp_scca_test_file.pf" ) );
+#else
+		remove(
+		 "tmp_scca_test_file.pf" );
+#endif
+	}
 	return( EXIT_SUCCESS );
 
 on_error:
+	if( has_temp_file != 0 )
+	{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+		_wremove(
+		 _SYSTEM_STRING( "tmp_scca_test_file.pf" ) );
+#else
+		remove(
+		 "tmp_scca_test_file.pf" );
+#endif
+	}
 	if( error != NULL )
 	{
 		libcerror_error_free(

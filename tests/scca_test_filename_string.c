@@ -43,9 +43,9 @@
 int scca_test_filename_string_initialize(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                   = NULL;
 	libscca_filename_string_t *filename_string = NULL;
-	int result                                   = 0;
+	int result                                 = 0;
 
 	/* Test filename_string initialization
 	 */
@@ -305,6 +305,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBSCCA_DLL_IMPORT ) */
+#endif
 }
 

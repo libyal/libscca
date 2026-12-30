@@ -30,6 +30,7 @@
 #include "scca_test_libcerror.h"
 #include "scca_test_libscca.h"
 #include "scca_test_macros.h"
+#include "scca_test_memory.h"
 #include "scca_test_unused.h"
 
 #include "../sccatools/path_string.h"
@@ -329,6 +330,70 @@ int scca_test_tools_path_string_copy_from_file_entry_path(
 
 	libcerror_error_free(
 	 &error );
+
+	result = path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path1,
+	          (size_t) ( ( SSIZE_MAX - 1 ) / ( sizeof( system_character_t ) * 10 ) ) + 1,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_SCCA_TEST_MEMORY )
+
+	/* Test path_string_copy_from_file_entry_path with malloc failing
+	 */
+	scca_test_malloc_attempts_before_fail = 0;
+
+	result = path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path1,
+	          4,
+	          &error );
+
+	if( scca_test_malloc_attempts_before_fail != -1 )
+	{
+		scca_test_malloc_attempts_before_fail = -1;
+
+		if( path != NULL )
+		{
+			memory_free(
+			 path );
+
+			path = NULL;
+		}
+	}
+	else
+	{
+		SCCA_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		SCCA_TEST_ASSERT_IS_NULL(
+		 "path",
+		 path );
+
+		SCCA_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_SCCA_TEST_MEMORY ) */
 
 	return( 1 );
 

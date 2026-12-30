@@ -85,10 +85,15 @@ int libscca_filename_string_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
-		 "%s: unable to clear file.",
+		 "%s: unable to clear filename string.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *filename_string );
+
+		*filename_string = NULL;
+
+		return( -1 );
 	}
 	( *filename_string )->offset    = offset;
 	( *filename_string )->data      = data;

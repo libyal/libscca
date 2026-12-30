@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -278,6 +279,22 @@ int scca_test_check_file_signature(
 	libcerror_error_free(
 	 &error );
 
+	result = libscca_check_file_signature(
+	          "nonexistent_scca_test_file.pf",
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	if( source != NULL )
 	{
 #if defined( HAVE_SCCA_TEST_MEMORY )
@@ -388,6 +405,22 @@ int scca_test_check_file_signature_wide(
 
 	result = libscca_check_file_signature_wide(
 	          L"",
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libscca_check_file_signature_wide(
+	          L"nonexistent_scca_test_file.pf",
 	          &error );
 
 	SCCA_TEST_ASSERT_EQUAL_INT(
@@ -696,6 +729,144 @@ int scca_test_check_file_signature_file_io_handle(
 	 "error",
 	 error );
 
+	/* Test check file signature with Windows 10 compressed MAM\x04 signature
+	 */
+	empty_block[ 0 ] = 'M';
+	empty_block[ 1 ] = 'A';
+	empty_block[ 2 ] = 'M';
+	empty_block[ 3 ] = 0x04;
+
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 16,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libscca_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test check file signature with unopened memory range handle
+	 */
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          empty_block,
+	          sizeof( uint8_t ) * 16,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libscca_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test check file signature with short file (less than 8 bytes)
+	 */
+	result = scca_test_open_file_io_handle(
+	          &file_io_handle,
+	          empty_block,
+	          4,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libscca_check_file_signature_file_io_handle(
+	          file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = scca_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	SCCA_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	SCCA_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
 
 on_error:
@@ -725,8 +896,13 @@ int main(
      char * const argv[] )
 #endif
 {
+	uint8_t header_block[ 16 ];
+
+	FILE *temp_file            = NULL;
 	system_character_t *source = NULL;
 	system_integer_t option    = 0;
+	size_t write_count         = 0;
+	int has_temp_file          = 0;
 
 	while( ( option = scca_test_getopt(
 	                   argc,
@@ -748,6 +924,56 @@ int main(
 	if( optind < argc )
 	{
 		source = argv[ optind ];
+	}
+	if( source == NULL )
+	{
+		if( memory_set(
+		     header_block,
+		     0,
+		     sizeof( header_block ) ) != NULL )
+		{
+			if( memory_copy(
+			     &( header_block[ 4 ] ),
+			     "SCCA",
+			     4 ) != NULL )
+			{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+				temp_file = file_stream_open_wide(
+				             _SYSTEM_STRING( "tmp_scca_test_support.pf" ),
+				             _SYSTEM_STRING( "wb" ) );
+#else
+				temp_file = file_stream_open(
+				             "tmp_scca_test_support.pf",
+				             FILE_STREAM_BINARY_OPEN_WRITE );
+#endif
+				if( temp_file != NULL )
+				{
+					write_count = file_stream_write(
+					               temp_file,
+					               header_block,
+					               sizeof( header_block ) );
+
+					file_stream_close(
+					 temp_file );
+
+					if( write_count == sizeof( header_block ) )
+					{
+						source        = _SYSTEM_STRING( "tmp_scca_test_support.pf" );
+						has_temp_file = 1;
+					}
+					else
+					{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+						_wremove(
+						 _SYSTEM_STRING( "tmp_scca_test_support.pf" ) );
+#else
+						remove(
+						 "tmp_scca_test_support.pf" );
+#endif
+					}
+				}
+			}
+		}
 	}
 	SCCA_TEST_RUN(
 	 "libscca_get_version",
@@ -788,9 +1014,29 @@ int main(
 
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
+	if( has_temp_file != 0 )
+	{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+		_wremove(
+		 _SYSTEM_STRING( "tmp_scca_test_support.pf" ) );
+#else
+		remove(
+		 "tmp_scca_test_support.pf" );
+#endif
+	}
 	return( EXIT_SUCCESS );
 
 on_error:
+	if( has_temp_file != 0 )
+	{
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+		_wremove(
+		 _SYSTEM_STRING( "tmp_scca_test_support.pf" ) );
+#else
+		remove(
+		 "tmp_scca_test_support.pf" );
+#endif
+	}
 	return( EXIT_FAILURE );
 }
 

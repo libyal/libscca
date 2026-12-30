@@ -91,9 +91,9 @@ int sccainput_determine_ascii_codepage(
 			{
 			}
 			else if( system_string_compare(
-				  &( string[ 4 ] ),
-				  _SYSTEM_STRING( "8859" ),
-				  4 ) == 0 )
+			          &( string[ 4 ] ),
+			          _SYSTEM_STRING( "8859" ),
+			          4 ) == 0 )
 			{
 				if( ( string[ 8 ] != '-' )
 				 && ( string[ 8 ] != '_' ) )
@@ -110,65 +110,65 @@ int sccainput_determine_ascii_codepage(
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "2" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "2" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_2;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "3" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "3" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_3;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "4" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "4" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_4;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "5" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "5" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_5;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "6" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "6" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_6;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "7" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "7" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_7;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "8" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "8" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_8;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "9" ),
-						  1 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "9" ),
+					          1 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_9;
 						result          = 1;
@@ -185,41 +185,41 @@ int sccainput_determine_ascii_codepage(
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "11" ),
-						  2 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "11" ),
+					          2 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_11;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "13" ),
-						  2 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "13" ),
+					          2 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_13;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "14" ),
-						  2 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "14" ),
+					          2 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_14;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "15" ),
-						  2 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "15" ),
+					          2 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_15;
 						result          = 1;
 					}
 					else if( system_string_compare(
-						  &( string[ 9 ] ),
-						  _SYSTEM_STRING( "16" ),
-						  2 ) == 0 )
+					          &( string[ 9 ] ),
+					          _SYSTEM_STRING( "16" ),
+					          2 ) == 0 )
 					{
 						*ascii_codepage = LIBSCCA_CODEPAGE_ISO_8859_16;
 						result          = 1;
@@ -228,7 +228,8 @@ int sccainput_determine_ascii_codepage(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_ISO_CODEPAGES ) */
+
 	if( ( string_length == 11 )
 	 || ( string_length == 12 ) )
 	{
@@ -279,73 +280,65 @@ int sccainput_determine_ascii_codepage(
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1251" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1251" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1251;
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1252" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1252" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1252;
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1253" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1253" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1253;
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1253" ),
-					  4 ) == 0 )
-				{
-					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1253;
-					result          = 1;
-				}
-				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1254" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1254" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1254;
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1255" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1255" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1255;
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1256" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1256" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1256;
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1257" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1257" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1257;
 					result          = 1;
 				}
 				else if( system_string_compare(
-					  &( string[ 8 ] ),
-					  _SYSTEM_STRING( "1258" ),
-					  4 ) == 0 )
+				          &( string[ 8 ] ),
+				          _SYSTEM_STRING( "1258" ),
+				          4 ) == 0 )
 				{
 					*ascii_codepage = LIBSCCA_CODEPAGE_WINDOWS_1258;
 					result          = 1;

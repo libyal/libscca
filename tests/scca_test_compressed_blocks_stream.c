@@ -67,6 +67,7 @@ int scca_test_compressed_blocks_stream_initialize(
 	libfcache_cache_t *compressed_blocks_cache  = NULL;
 	libfdata_list_t *compressed_blocks_list     = NULL;
 	libfdata_stream_t *compressed_blocks_stream = NULL;
+	void *memcpy_result                         = NULL;
 	ssize_t read_count                          = 0;
 	int element_index                           = 0;
 	int table_index                             = 0;
@@ -80,30 +81,46 @@ int scca_test_compressed_blocks_stream_initialize(
 	{
 		code_size_table[ table_index ] = 0x88;
 	}
-	memory_copy(
-	         compressed_data,
-	         code_size_table,
-	         sizeof( uint8_t ) * 256 );
+	memcpy_result = memory_copy(
+	                 compressed_data,
+	                 code_size_table,
+	                 sizeof( uint8_t ) * 256 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	/* The code stream contains one 8-bit code per byte, the codes are
 	 * consumed most-significant bit first from 16-bit little-endian
 	 * words, hence the decoded literal bytes are stored as swapped
 	 * byte pairs
 	 */
-	memory_copy(
-	         &( compressed_data[ 256 ] ),
-	         "\x42\x41\x44\x43\x46\x45\x48\x47",
-	         sizeof( uint8_t ) * 8 );
+	memcpy_result = memory_copy(
+	                 &( compressed_data[ 256 ] ),
+	                 "\x42\x41\x44\x43\x46\x45\x48\x47",
+	                 sizeof( uint8_t ) * 8 );
 
-	memory_copy(
-	         &( compressed_data[ 264 ] ),
-	         code_size_table,
-	         sizeof( uint8_t ) * 256 );
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
-	memory_copy(
-	         &( compressed_data[ 520 ] ),
-	         "\x32\x31\x34\x33\x36\x35\x38\x37",
-	         sizeof( uint8_t ) * 8 );
+	memcpy_result = memory_copy(
+	                 &( compressed_data[ 264 ] ),
+	                 code_size_table,
+	                 sizeof( uint8_t ) * 256 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
+
+	memcpy_result = memory_copy(
+	                 &( compressed_data[ 520 ] ),
+	                 "\x32\x31\x34\x33\x36\x35\x38\x37",
+	                 sizeof( uint8_t ) * 8 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libscca_io_handle_initialize(
 	          &io_handle,

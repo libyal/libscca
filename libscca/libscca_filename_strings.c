@@ -486,8 +486,8 @@ int libscca_filename_strings_read_stream(
 	}
 	if( libscca_filename_strings_read_data(
 	     filename_strings,
-              filename_strings->data,
-              filename_strings->data_size,
+	     filename_strings->data,
+	     filename_strings->data_size,
 	     error ) != 1 )
 	{
 		libcerror_error_set(

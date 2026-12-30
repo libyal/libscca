@@ -127,10 +127,10 @@ void sccatools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBSCCA_VERSION_STRING );
 }
 
@@ -148,10 +148,10 @@ void sccatools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libscca %s",
-         program,
+	 program,
 	 LIBSCCA_VERSION_STRING,
 	 LIBSCCA_VERSION_STRING );
 
@@ -165,7 +165,7 @@ void sccatools_output_version_detailed_fprint(
 	 ", libbfio %s",
 	 LIBBFIO_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

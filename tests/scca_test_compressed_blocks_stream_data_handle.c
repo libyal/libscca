@@ -50,14 +50,14 @@
 int scca_test_compressed_blocks_stream_data_handle_initialize(
      void )
 {
-	libcerror_error_t *error = NULL;
+	libcerror_error_t *error                                    = NULL;
 	libscca_compressed_blocks_stream_data_handle_t *data_handle = NULL;
-	int result           = 0;
+	int result                                                  = 0;
 
 #if defined( HAVE_SCCA_TEST_MEMORY )
-	int number_of_malloc_fail_tests  = 1;
-	int number_of_memset_fail_tests  = 1;
-	int test_number                  = 0;
+	int number_of_malloc_fail_tests                             = 1;
+	int number_of_memset_fail_tests                             = 1;
+	int test_number                                             = 0;
 #endif
 
 	/* Test regular cases
@@ -292,16 +292,17 @@ int scca_test_compressed_blocks_stream_data_handle_read_segment_data(
 	uint8_t code_size_table[ 256 ] = { 0 };
 	uint8_t segment_data[ 16 ]     = { 0 };
 
-	libcerror_error_t *error                    = NULL;
+	libcerror_error_t *error                                    = NULL;
 	libscca_compressed_blocks_stream_data_handle_t *data_handle = NULL;
-	libscca_io_handle_t *io_handle              = NULL;
-	libbfio_handle_t *file_io_handle            = NULL;
-	libfcache_cache_t *compressed_blocks_cache  = NULL;
-	libfdata_list_t *compressed_blocks_list     = NULL;
-	ssize_t read_count                          = 0;
-	int element_index                           = 0;
-	int table_index                             = 0;
-	int result                                  = 0;
+	libscca_io_handle_t *io_handle                              = NULL;
+	libbfio_handle_t *file_io_handle                            = NULL;
+	libfcache_cache_t *compressed_blocks_cache                  = NULL;
+	libfdata_list_t *compressed_blocks_list                     = NULL;
+	void *memcpy_result                                         = NULL;
+	ssize_t read_count                                          = 0;
+	int element_index                                           = 0;
+	int table_index                                             = 0;
+	int result                                                  = 0;
 
 	/* Initialize test
 	 */
@@ -311,20 +312,28 @@ int scca_test_compressed_blocks_stream_data_handle_read_segment_data(
 	{
 		code_size_table[ table_index ] = 0x88;
 	}
-	memory_copy(
-	         compressed_data,
-	         code_size_table,
-	         sizeof( uint8_t ) * 256 );
+	memcpy_result = memory_copy(
+	                 compressed_data,
+	                 code_size_table,
+	                 sizeof( uint8_t ) * 256 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	/* The code stream contains one 8-bit code per byte, the codes are
 	 * consumed most-significant bit first from 16-bit little-endian
 	 * words, hence the decoded literal bytes are stored as swapped
 	 * byte pairs
 	 */
-	memory_copy(
-	         &( compressed_data[ 256 ] ),
-	         "\x42\x41\x44\x43\x46\x45\x48\x47",
-	         sizeof( uint8_t ) * 8 );
+	memcpy_result = memory_copy(
+	                 &( compressed_data[ 256 ] ),
+	                 "\x42\x41\x44\x43\x46\x45\x48\x47",
+	                 sizeof( uint8_t ) * 8 );
+
+	SCCA_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libscca_io_handle_initialize(
 	          &io_handle,
@@ -778,10 +787,10 @@ on_error:
 int scca_test_compressed_blocks_stream_data_handle_seek_segment_offset(
      void )
 {
-	libcerror_error_t *error                                     = NULL;
+	libcerror_error_t *error                                    = NULL;
 	libscca_compressed_blocks_stream_data_handle_t *data_handle = NULL;
-	off64_t offset                                               = 0;
-	int result                                                   = 0;
+	off64_t offset                                              = 0;
+	int result                                                  = 0;
 
 	/* Initialize test
 	 */

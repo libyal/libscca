@@ -101,10 +101,15 @@ int libscca_io_handle_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
-		 "%s: unable to clear file.",
+		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -321,9 +326,10 @@ int libscca_io_handle_read_compressed_file_header(
 			 io_handle->uncompressed_data_size );
 		}
 #endif
-		if( io_handle->uncompressed_data_size != ( io_handle->file_size - 8 )  )
+		if( io_handle->uncompressed_data_size != ( io_handle->file_size - 8 ) )
 		{
-/* TODO flag mismatch and file as corrupted? */
+			/* TODO flag mismatch and file as corrupted?
+			 */
 		}
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -1497,7 +1503,7 @@ int libscca_io_handle_read_volumes_information(
 					goto on_error;
 				}
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 		}
 		if( file_references_offset != 0 )
 		{
@@ -1724,7 +1730,8 @@ int libscca_io_handle_read_volumes_information(
 				}
 #endif
 #if defined( TODO )
-/* TODO disabled for now, is causing delays with the OSSFuzz tests */
+				/* TODO disabled for now, is causing delays with the OSSFuzz tests
+				 */
 
 				if( libfvalue_value_append_entry_data(
 				     volume_information->directory_strings,
@@ -1744,6 +1751,7 @@ int libscca_io_handle_read_volumes_information(
 					goto on_error;
 				}
 #endif /* defined( TODO ) */
+
 				directory_string_offset += directory_string_size;
 
 				directory_string_index++;

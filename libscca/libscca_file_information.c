@@ -91,10 +91,15 @@ int libscca_file_information_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
-		 "%s: unable to clear file.",
+		 "%s: unable to clear file information.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *file_information );
+
+		*file_information = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -463,37 +468,37 @@ int libscca_file_information_read_data(
 			if( io_handle->format_version == 17 )
 			{
 				result = libscca_debug_print_filetime_value(
-					  function,
-					  "last run time\t\t\t",
+				          function,
+				          "last run time\t\t\t",
 				          &( ( (scca_file_information_v17_t *) data )->last_run_time[ last_run_time_index * 8 ] ),
-					  8,
-					  LIBFDATETIME_ENDIAN_LITTLE,
+				          8,
+				          LIBFDATETIME_ENDIAN_LITTLE,
 				          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-					  error );
+				          error );
 			}
 			else if( io_handle->format_version == 23 )
 			{
 				result = libscca_debug_print_filetime_value(
-					  function,
-					  "last run time\t\t\t",
+				          function,
+				          "last run time\t\t\t",
 				          &( ( (scca_file_information_v23_t *) data )->last_run_time[ last_run_time_index * 8 ] ),
-					  8,
-					  LIBFDATETIME_ENDIAN_LITTLE,
+				          8,
+				          LIBFDATETIME_ENDIAN_LITTLE,
 				          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-					  error );
+				          error );
 			}
 			else if( ( io_handle->format_version == 26 )
 			      || ( io_handle->format_version == 30 )
 			      || ( io_handle->format_version == 31 ) )
 			{
 				result = libscca_debug_print_filetime_value(
-					  function,
-					  "last run time\t\t\t",
+				          function,
+				          "last run time\t\t\t",
 				          &( ( (scca_file_information_v26_t *) data )->last_run_time[ last_run_time_index * 8 ] ),
-					  8,
-					  LIBFDATETIME_ENDIAN_LITTLE,
+				          8,
+				          LIBFDATETIME_ENDIAN_LITTLE,
 				          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-					  error );
+				          error );
 			}
 			if( result != 1 )
 			{
